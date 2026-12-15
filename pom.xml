@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>com.equifax.ic.ui.batch.latam.backend</groupId>
+    <artifactId>ui-batch-latam-backend-build-pom</artifactId>
+    <version>1.0.0-SNAPSHOT</version>
+    <name>UI Batch IC Backend - Build POM</name>
+    <packaging>pom</packaging>
+
+    <properties>
+        <sonar.sourceEncoding>UTF-8</sonar.sourceEncoding>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <java.version>21</java.version>
+
+        <maven-surefire-plugin.version>3.2.5</maven-surefire-plugin.version>
+        <maven-versions-plugin.version>2.8.1</maven-versions-plugin.version>
+        <maven-dependency-plugin.version>3.6.1</maven-dependency-plugin.version>
+        <doxia.version>1.9</doxia.version>
+    </properties>
+
+    <scm>
+        <connection>scm:git:https://github.com/Equifax/11943_LATAM_UI_BATCH-IC_BACKEND_IIT</connection>
+        <developerConnection>scm:git:https://github.com/Equifax/11943_LATAM_UI_BATCH-IC_BACKEND_IIT.git
+        </developerConnection>
+        <url>https://github.com/Equifax/11943_LATAM_UI_BATCH-IC_BACKEND_IIT</url>
+    </scm>
+
+    <issueManagement>
+        <system>jira</system>
+        <url>https://jira.equifax.com/browse/PPS</url>
+    </issueManagement>
+
+    <distributionManagement>
+        <repository>
+            <name>Nexus Release Repository</name>
+            <id>${distributionManagement.release.id}</id>
+            <url>${distributionManagement.release.url}</url>
+        </repository>
+        <snapshotRepository>
+            <name>Nexus Snapshot Repository</name>
+            <id>${distributionManagement.snapshot.id}</id>
+            <url>${distributionManagement.snapshot.url}</url>
+        </snapshotRepository>
+    </distributionManagement>
+
+    <profiles>
+        <profile>
+            <id>versioning</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.codehaus.mojo</groupId>
+                        <artifactId>build-helper-maven-plugin</artifactId>
+                        <version>1.9.1</version>
+                        <executions>
+                            <execution>
+                                <id>parse.version</id>
+                                <phase>validate</phase>
+                                <goals>
+                                    <goal>parse.version</goal>
+                                </goals>
+                            </execution>
+                            <execution>
+                                <id>add-test-source</id>
+                                <phase>generate-test-sources</phase>
+                                <goals>
+                                    <goal>add-test-source</goal>
+                                </goals>
+                                <configuration>
+                                    <sources>
+                                        <source>src/test/groovy</source>
+                                    </sources>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+        <profile>
+            <id>build</id>
+            <activation>
+                <activeByDefault>true</activeByDefault>
+                <property>
+                    <name>build</name>
+                </property>
+            </activation>
+            <modules>
+                <module>ui-batch-latam-backend-parent-pom</module>
+                <module>ui-batch-latam-backend-domain</module>
+                <module>ui-batch-latam-backend-rest-service</module>
+            </modules>
+        </profile>
+        <profile>
+            <id>sonar</id>
+            <activation>
+                <activeByDefault>false</activeByDefault>
+                <property>
+                    <name>build</name>
+                </property>
+            </activation>
+            <modules>
+                <module>ui-batch-latam-backend-domain</module>
+                <module>ui-batch-latam-backend-rest-service</module>
+            </modules>
+        </profile>
+    </profiles>
+    <build>
+        <pluginManagement>
+            <plugins>
+                <!-- To fix issue related to versions-maven-plugin 2.8.1 -->
+                <plugin>
+                    <groupId>org.codehaus.mojo</groupId>
+                    <artifactId>versions-maven-plugin</artifactId>
+                    <version>${maven-versions-plugin.version}</version>
+                    <configuration>
+                        <generateBackupPoms>false</generateBackupPoms>
+                        <processAllModules>true</processAllModules>
+                    </configuration>
+                    <dependencies>
+                        <dependency>
+                            <groupId>org.apache.maven.doxia</groupId>
+                            <artifactId>doxia-site-renderer</artifactId>
+                            <version>${doxia.version}</version>
+                            <exclusions>
+                                <exclusion>
+                                    <groupId>org.codehaus.plexus</groupId>
+                                    <artifactId>plexus-container-default</artifactId>
+                                </exclusion>
+                                <exclusion>
+                                    <groupId>org.codehaus.plexus</groupId>
+                                    <artifactId>plexus-component-api</artifactId>
+                                </exclusion>
+                                <exclusion>
+                                    <groupId>org.apache.struts</groupId>
+                                    <artifactId>struts-core</artifactId>
+                                </exclusion>
+                            </exclusions>
+                        </dependency>
+                    </dependencies>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-dependency-plugin</artifactId>
+                    <version>${maven-dependency-plugin.version}</version>
+                    <dependencies>
+                        <dependency>
+                            <groupId>org.apache.maven.doxia</groupId>
+                            <artifactId>doxia-site-renderer</artifactId>
+                            <version>${doxia.version}</version>
+                            <exclusions>
+                                <exclusion>
+                                    <groupId>org.apache.struts</groupId>
+                                    <artifactId>struts-core</artifactId>
+                                </exclusion>
+                            </exclusions>
+                        </dependency>
+                    </dependencies>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-surefire-plugin</artifactId>
+                    <version>${maven-surefire-plugin.version}</version>
+                </plugin>
+            </plugins>
+        </pluginManagement>
+    </build>
+
+
+</project>
