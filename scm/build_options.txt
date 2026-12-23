@@ -204,11 +204,12 @@ deployBranchName=master
 #/SRE-CICD-VersionerParam3 = string, BRANCH, ${BRANCH_NAME}
 
 runJobs=true
+runJobsFromBranch=feature/development
 runJobsList = /gke-deployment/npe-deployment/github-npe-deploy, /ACONCAGUA-SNOW/SNOW-Release-Ticket-UIBATCH
 /gke-deployment/npe-deployment/github-npe-deployParam1 = string, YAML_PATH, applicationset/lat-ic-core-dev-npe-gke/ui-batch-ic-backend-build-pom.yaml
 /gke-deployment/npe-deployment/github-npe-deployParam2 = string, VERSION_PATH, /spec/sources/0/helm/parameters/0
 /gke-deployment/npe-deployment/github-npe-deployParam3 = string, SHA_PATH, /spec/sources/0/helm/parameters/1
-/gke-deployment/npe-deployment/github-npe-deployParam4 = string, IMAGE_PATH, us-docker.pkg.dev/iaas-gcr-reg-prd-ad3d/intl-cl-decis/lat-ic-core/ui-batch-ic-backend-build-pom
+/gke-deployment/npe-deployment/github-npe-deployParam4 = string, IMAGE_PATH, us-docker.pkg.dev/iaas-gcr-reg-prd-ad3d/intl-cl-decis/lat-ic-core/ui-batch-latam-backend-build-pom
 /gke-deployment/npe-deployment/github-npe-deployParam5 = string, VERSION, ${appVersion}
 /gke-deployment/npe-deployment/github-npe-deployWait = true
 

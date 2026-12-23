@@ -17,7 +17,7 @@ class AuthPropertiesTest {
         MapConfigurationPropertySource source = new MapConfigurationPropertySource(Map.of(
                 "service.ic.auth.uri", "https://example.test/token",
                 "service.ic.auth.auth-header", "test-credential",
-                "service.ic.auth.grant-type", "client_credentials",
+                "service.ic.auth.grantType", "client_credentials",
                 "service.ic.auth.scope", "test-scope",
                 "service.ic.auth.config.token-ttl-in-mins", "10"));
 

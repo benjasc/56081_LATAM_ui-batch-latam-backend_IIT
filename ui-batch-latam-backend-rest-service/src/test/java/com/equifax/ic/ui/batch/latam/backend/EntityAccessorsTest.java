@@ -10,8 +10,8 @@ import com.equifax.ic.ui.batch.latam.backend.domain.entity.persistence.BatchProc
 import com.equifax.ic.ui.batch.latam.backend.domain.entity.persistence.BatchStatus;
 import com.equifax.ic.ui.batch.latam.backend.domain.entity.persistence.BatchUser;
 import com.equifax.ic.ui.batch.latam.backend.domain.entity.persistence.BatchUserDetail;
-import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 
 import java.lang.reflect.Field;

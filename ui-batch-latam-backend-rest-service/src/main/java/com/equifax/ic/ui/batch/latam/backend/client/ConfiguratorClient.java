@@ -2,6 +2,7 @@ package com.equifax.ic.ui.batch.latam.backend.client;
 
 import com.equifax.ic.ui.batch.latam.backend.domain.dto.Orchestration;
 import com.equifax.ic.ui.batch.latam.backend.domain.exception.InterconnectInternalException;
+import com.fasterxml.jackson.databind.JsonNode;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -14,7 +15,6 @@ import org.springframework.web.reactive.function.BodyInserters;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.reactive.function.client.WebClientException;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
-import tools.jackson.databind.JsonNode;
 
 import java.time.Duration;
 import java.util.ArrayList;
@@ -33,14 +33,15 @@ public class ConfiguratorClient {
     private final String clientSecret;
     private final String grantType;
     private final Duration timeout;
+    
 
     public ConfiguratorClient(
             WebClient.Builder webClientBuilder,
             @Value("${service.configurator.uri:}") String configuratorUri,
             @Value("${service.ic.auth.uri:}") String authUri,
-            @Value("${service.ic.auth.client-id:}") String clientId,
-            @Value("${service.ic.auth.client-secret:}") String clientSecret,
-            @Value("${service.ic.auth.grant-type:}") String grantType,
+            @Value("${service.ic.auth.clientId:}") String clientId,
+            @Value("${service.ic.auth.clientSecret:}") String clientSecret,
+            @Value("${service.ic.auth.grantType:}") String grantType,
             @Value("${service.configurator.timeout-seconds:30}") long timeoutSeconds) {
         this.webClient = webClientBuilder.build();
         this.configuratorUri = configuratorUri;
@@ -56,9 +57,9 @@ public class ConfiguratorClient {
 
     public String getAccessToken() throws InterconnectInternalException {
         requireProperty(authUri, "service.ic.auth.uri");
-        requireProperty(clientId, "service.ic.auth.client-id");
-        requireProperty(clientSecret, "service.ic.auth.client-secret");
-        requireProperty(grantType, "service.ic.auth.grant-type");
+        requireProperty(clientId, "service.ic.auth.clientId");
+        requireProperty(clientSecret, "service.ic.auth.clientSecret");
+        requireProperty(grantType, "service.ic.auth.grantType");
         try {
             JsonNode response = webClient.post()
                     .uri(authUri)
@@ -121,7 +122,7 @@ public class ConfiguratorClient {
                 throw new IllegalStateException("Configurator response must be a JSON object");
             }
             List<Orchestration> orchestrations = new ArrayList<>();
-            response.propertyNames().forEach(name -> orchestrations.add(new Orchestration(name)));
+            response.fieldNames().forEachRemaining(name -> orchestrations.add(new Orchestration(name)));
             return orchestrations;
         } catch (WebClientResponseException.NotFound e) {
             return List.of();

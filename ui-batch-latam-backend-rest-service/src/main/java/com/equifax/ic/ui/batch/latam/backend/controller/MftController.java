@@ -22,7 +22,7 @@ public class MftController {
     private static final Logger LOGGER = LoggerFactory.getLogger(MftController.class);
     private final String apiKey;
 
-    public MftController(@Value("${service.ic.files.api_key:}") String apiKey) {
+    public MftController(@Value("${service.ic.files.apiKey:}") String apiKey) {
         this.apiKey = apiKey;
     }
 
@@ -32,7 +32,7 @@ public class MftController {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "A valid bearer token is required");
         }
         if (apiKey.isBlank()) {
-            LOGGER.error("MFT API key is not configured in service.ic.files.api_key");
+            LOGGER.error("MFT API key is not configured in service.ic.files.apiKey");
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "MFT API key is not configured");
         }
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(apiKey);

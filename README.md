@@ -20,7 +20,7 @@ The application starts a web server on port 8080.
 
 Run the test suite from the project root with `mvn test`. Tests use the `test`
 profile, an in-memory H2 database, and mocked cloud clients; real Google Cloud
-credentials and the `local` profile are not required.
+authentication and the `local` profile are not required.
 
 The test suite uses Spring Framework's `@MockitoBean` and `@MockitoSpyBean`
 instead of the removed Boot `@MockBean` and `@SpyBean`. Boot 4 test annotations
@@ -42,9 +42,11 @@ listed in `management.endpoints.web.exposure.include` are exposed; the local
 profile exposes health, info, metrics, and Prometheus metrics without
 authentication. Restrict network access to management endpoints as needed.
 
-To use the `local` profile, supply `JWT_ISSUER_URI`, `CONFIGURATOR_API_URL`,
-`AUTH_CLIENT_ID` and `AUTH_CLIENT_SECRET` as environment
-variables. The profile configures the token URL, grant type, server port, and
+To use the `local` profile, supply the JWT issuer and configurator API locations
+through external configuration. Inject the OAuth client authentication values at runtime
+using an approved secret store or environment configuration; do not put their
+values in source files or documentation. Refer to the profile for the required
+property mappings. The profile configures the token URL, grant type, server port, and
 token cache lifetime. Set the cache lifetime no longer than the token's actual
 lifetime. `CONFIGURATOR_TIMEOUT_SECONDS` is optional and defaults to `30`.
 
@@ -53,10 +55,12 @@ java -jar ui-batch-latam-backend-rest-service\target\ui-batch-latam-backend-rest
 ```
 
 The local profile uses issuer-based JWT validation and does not disable
-security. Real endpoints and credentials are required to use the API.
+security. Real endpoints and valid authentication are required to use the API.
 
-The `local` profile also requires `DB_URL` (a PostgreSQL JDBC URL such as
-`jdbc:postgresql://localhost:5432/batch`), `DB_USERNAME`, and `DB_PASSWORD`.
+The `local` profile also requires an externally configured PostgreSQL connection
+URL and database authentication settings. Supply authentication values at runtime through
+an approved secret store or environment configuration, using the profile's
+property mappings.
 Create the database beforehand and give the configured user permission to
 create tables and constraints. On startup, Hibernate's `update` mode creates
 missing tables for the JPA entities and may alter existing tables; use it only
@@ -64,9 +68,36 @@ against a development database. It does not create the database itself or
 replace versioned schema migrations. Other profiles do not enable schema
 updates by default. Tests use an isolated in-memory H2 database.
 
-Spring Cloud discovery and OpenFeign support are enabled. A discovery provider
-and its configuration must be added separately when service registration or
-discovery is needed.
+Spring Cloud discovery and OpenFeign support are enabled. The REST service
+includes `spring-cloud-starter-netflix-eureka-client`, with its version managed
+by the Spring Cloud BOM. Eureka is disabled by default, locally, and in tests.
+Enable it only in the external cloud configuration:
+
+```properties
+eureka.client.enabled=true
+eureka.client.register-with-eureka=true
+eureka.client.serviceUrl.defaultZone=https://your-eureka-host/eureka-server-war/eureka/
+```
+
+Keep the case of `defaultZone` unchanged. The cloud configuration must be loaded
+with higher precedence than the packaged defaults. `@EnableDiscoveryClient`
+alone does not supply a Eureka client implementation.
+
+When advertising an HTTPS ingress, configure `eureka.instance.hostname` with
+the hostname reachable by consumers (not a URL or an unreachable pod hostname),
+`eureka.instance.secure-port=443`, `eureka.instance.secure-port-enabled=true`,
+and `eureka.instance.non-secure-port-enabled=false`. Configure the home, status,
+and health URLs to include the application's context path and `/manage` base
+path where appropriate. Use a unique `eureka.instance.instance-id` per replica,
+for example `${spring.application.name}:${HOSTNAME}` in GKE.
+
+Eureka registration does not create a Kubernetes Service or an ingress route.
+The ingress must route the application's context path to the Service's port,
+which must target the application's listening port (8080 by default). Check
+`/ui-batch-latam-backend/manage/health` through the ingress separately from
+registration. API endpoints require a valid bearer token with the configured
+role. If registration still fails, inspect startup logs for Eureka registration
+errors and check DNS, connectivity, and TLS trust from the deployed container.
 
 Organization processing loads orchestration names from the configurator API.
 Call `GET /api/organizations` with a bearer token in the authorization header
@@ -77,7 +108,7 @@ which appear in the token as `EFX_IC_ROLE_LATAM_UI_BATCH_USER` and
 `EFX_IC_ROLE_LATAM_UI_BATCH_ADMIN`). `LATAM_UI_IC_USER` alone is not enough. Configure JWT validation using
 `spring.security.oauth2.resourceserver.jwt.issuer-uri` or
 `spring.security.oauth2.resourceserver.jwt.jwk-set-uri` for your identity
-provider; do not put credentials in the repository.
+provider; do not put sensitive authentication values in the repository.
 
 Set the following properties through environment variables or application
 configuration before calling the service:
@@ -86,13 +117,13 @@ configuration before calling the service:
 | --- | --- |
 | `service.configurator.uri` | Full URL for the configurator request |
 | `service.ic.auth.uri` | Token endpoint URL |
-| `service.ic.auth.client-id` | Client ID for the configurator token request |
-| `service.ic.auth.grant-type` | Token request grant type |
+| `service.ic.auth.clientId` | Client ID for the configurator token request |
+| `service.ic.auth.grantType` | Token request grant type |
 | `service.ic.auth.scope` | Scope used by the separate `TokenObtainerService` |
 | `service.ic.auth.config.token-ttl-in-mins` | Token cache lifetime in minutes |
 | `service.configurator.timeout-seconds` | Timeout for each request (default: 30) |
 
-Supply the configurator client secret through a secure external configuration
+Load sensitive configurator authentication settings from an approved external
 source, not a committed properties file. The configurator token request sends the client ID
 and secret in its form body. The separate `TokenObtainerService` still uses
 `service.ic.auth.auth-header` for Basic authentication. The configurator receives a GET request with a JSON
@@ -230,16 +261,48 @@ sorted by name and then `userId`, and requires `LATAM_UI_BATCH_ADMIN`
 
 The initial MFT endpoint is `GET /api/mft/session`. It requires a valid bearer
 token with the configured API role and returns the externally configured
-MFT credential as plain text with `Cache-Control: no-store`.
+MFT access key as plain text with `Cache-Control: no-store`.
 No request body or organization/orchestration headers are needed, and no MFT
 request is executed yet. A missing or blank key returns `503` with a descriptive
 problem response; the key is never logged.
 
-Supply the MFT credential through secure external configuration, never a
+Load the MFT access key from approved external configuration, never a
 committed literal value. This endpoint exposes the key to authorized callers:
-use it only for a client-facing MFT key. Keep server-only MFT credentials on
+use it only for a client-facing MFT key. Keep server-only MFT access keys on
 the backend and proxy MFT operations instead of returning them to a browser.
 Use HTTPS outside local development.
+
+## Google Cloud Pub/Sub inspection listener
+
+The REST service includes `spring-cloud-gcp-starter-pubsub`, managed by the
+existing Google Cloud BOM. Pub/Sub is disabled by default and in tests.
+Activate the `pubsub` profile alongside your application profile, for example
+`--spring.profiles.active=local,pubsub`. Set `PUBSUB_PROJECT_ID` to the Pub/Sub
+project and `PUBSUB_SUBSCRIPTION` to an existing, separate inspection subscription
+on the topic whose messages you want to inspect.
+
+The profile enables `spring.cloud.gcp.pubsub.enabled` and
+`bean.pubsubConfiguration.enable=true` (a blank value does not enable the
+listener). The Pub/Sub project property is `spring.cloud.gcp.pubsub.projectId`.
+`PubSubConfiguration` uses
+`spring.cloud.gcp.firstSubscription`, a direct input channel, and manual
+acknowledgements, following the reference application's structure.
+Use ADC authentication with `roles/pubsub.subscriber` on the
+subscription. No topic or subscription is created by the application.
+The Pub/Sub project setting is independent of the Secret Manager project.
+
+`BatchProcessService.pubsubEvent` currently logs the UTF-8 payload at INFO
+without parsing JSON, updating records, or calling other services. Line breaks
+and backslashes are escaped so each payload stays within one log entry.
+Messages are acknowledged after logging; acknowledgement failures are logged.
+A handler failure leaves the message unacknowledged for redelivery.
+Use a separate inspection subscription: acknowledged messages are consumed
+from that subscription and will not be available to future business logic.
+Pub/Sub may still redeliver messages, so duplicate logs are possible.
+
+Enable this listener only for controlled inspection with non-sensitive test
+messages. Full payload logging can expose personal data or authentication values; do not
+use it with sensitive production messages.
 
 ## Google Cloud Secret Manager
 
@@ -250,10 +313,10 @@ No existing property values have been migrated.
 
 Enable the Secret Manager API in your Google Cloud project and grant the
 application identity `roles/secretmanager.secretAccessor` on the required
-secrets. Use Application Default Credentials (ADC): for local development,
+secrets. Use ADC authentication: for local development,
 run `gcloud auth application-default login`; on Google Cloud, prefer an
-attached service account or Workload Identity. Do not commit credential files
-or set credentials to secret payloads.
+attached service account or Workload Identity. Do not commit authentication files
+or use secret payloads as authentication file paths.
 
 The Secret Manager profile sets `spring.cloud.gcp.secretmanager.project-id`.
 To override that project without editing the file, set the environment
@@ -266,11 +329,11 @@ java -jar ui-batch-latam-backend-rest-service\target\ui-batch-latam-backend-rest
 
 The `secretmanager` profile enables GCP support and imports the `sm@` config
 data source. Other required application settings still need to be provided.
-For sensitive settings, bind the MFT credential, configurator client secret,
+For sensitive settings, bind the MFT access key, configurator authentication value,
 and database password to Secret Manager references in external deployment
 configuration. Do not copy secret payloads into configuration files.
 
-This README intentionally omits credential assignments and sample secret names.
+This README intentionally omits authentication value assignments and sample secret names.
 No secret names are configured by default. Short references use
 `spring.cloud.gcp.secretmanager.project-id` and the latest secret version.
 To select an explicit project and version, use the fully qualified
@@ -282,8 +345,8 @@ sufficient precedence: a local profile value or environment variable can
 override the same property in a lower-priority source. When combining profiles,
 put `secretmanager` last.
 
-Missing credentials, denied access, or missing required secrets must be
-corrected rather than replaced with an empty/default credential. Secret values
+Missing authentication, denied access, or missing required secrets must be
+corrected rather than replaced with empty or default authentication values. Secret values
 are read when their properties are resolved; restart the application after
 changing a value used by a singleton consumer. No public refresh endpoint has
 been added. Loading an MFT key from Secret Manager does not make it safe to

@@ -6,6 +6,11 @@ import com.equifax.ic.ui.batch.latam.backend.domain.dto.BatchProcessResponse;
 import com.equifax.ic.ui.batch.latam.backend.domain.dto.BatchUserResponse;
 import com.equifax.ic.ui.batch.latam.backend.security.InfoAuthExtractor;
 import com.equifax.ic.ui.batch.latam.backend.service.BatchProcessService;
+import com.fasterxml.jackson.core.JsonParser;
+import com.fasterxml.jackson.core.JsonToken;
+import com.fasterxml.jackson.databind.DeserializationContext;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import com.fasterxml.jackson.databind.deser.std.StdDeserializer;
 import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -25,11 +30,6 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
-import tools.jackson.core.JsonParser;
-import tools.jackson.core.JsonToken;
-import tools.jackson.databind.DeserializationContext;
-import tools.jackson.databind.annotation.JsonDeserialize;
-import tools.jackson.databind.deser.std.StdDeserializer;
 
 import java.io.IOException;
 import java.time.LocalDate;
@@ -304,7 +304,7 @@ public class BatchProcessController {
         }
 
         @Override
-        public Boolean deserialize(JsonParser parser, DeserializationContext context) {
+        public Boolean deserialize(JsonParser parser, DeserializationContext context) throws IOException {
             if (!parser.hasToken(JsonToken.VALUE_TRUE) && !parser.hasToken(JsonToken.VALUE_FALSE)) {
                 return (Boolean) context.handleUnexpectedToken(Boolean.class, parser);
             }
@@ -318,7 +318,7 @@ public class BatchProcessController {
         }
 
         @Override
-        public Integer deserialize(JsonParser parser, DeserializationContext context) {
+        public Integer deserialize(JsonParser parser, DeserializationContext context) throws IOException {
             if (!parser.hasToken(JsonToken.VALUE_NUMBER_INT)) {
                 return (Integer) context.handleUnexpectedToken(Integer.class, parser);
             }
@@ -332,7 +332,7 @@ public class BatchProcessController {
         }
 
         @Override
-        public String deserialize(JsonParser parser, DeserializationContext context) {
+        public String deserialize(JsonParser parser, DeserializationContext context) throws IOException {
             if (!parser.hasToken(JsonToken.VALUE_STRING)) {
                 return (String) context.handleUnexpectedToken(String.class, parser);
             }

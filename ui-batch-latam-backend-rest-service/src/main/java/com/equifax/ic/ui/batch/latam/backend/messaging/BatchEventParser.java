@@ -1,9 +1,9 @@
 package com.equifax.ic.ui.batch.latam.backend.messaging;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.json.JsonMapper;
 import org.springframework.stereotype.Component;
-import tools.jackson.core.JacksonException;
-import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.json.JsonMapper;
 
 import java.time.Instant;
 import java.time.LocalDateTime;
@@ -26,7 +26,7 @@ public class BatchEventParser {
         JsonNode root;
         try {
             root = mapper.readTree(payload);
-        } catch (JacksonException exception) {
+        } catch (JsonProcessingException exception) {
             throw new IllegalArgumentException("Payload is not valid JSON", exception);
         }
         if (root == null || !root.isObject()) {
@@ -64,7 +64,7 @@ public class BatchEventParser {
 
     private static String text(JsonNode node, String field) {
         JsonNode value = node.get(field);
-        return value != null && value.isString() && !value.stringValue().isBlank() ? value.stringValue().strip() : null;
+        return value != null && value.isTextual() && !value.textValue().isBlank() ? value.textValue().strip() : null;
     }
 
     private static String firstNonBlank(String... values) {

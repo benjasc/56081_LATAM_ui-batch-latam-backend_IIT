@@ -27,7 +27,7 @@ public class BatchEventSubscriber {
 
     public BatchEventSubscriber(PubSubSubscriberTemplate subscriberTemplate, BatchEventParser parser,
                                 BatchEventProcessor processor,
-                                @Value("${spring.cloud.gcp.first-subscription}") String subscription) {
+                                @Value("${spring.cloud.gcp.firstSubscription}") String subscription) {
         this.subscriberTemplate = subscriberTemplate;
         this.parser = parser;
         this.processor = processor;

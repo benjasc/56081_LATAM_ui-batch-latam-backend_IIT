@@ -3,6 +3,7 @@ package com.equifax.ic.ui.batch.latam.backend.service.impl;
 import com.equifax.ic.ui.batch.latam.backend.config.AuthProperties;
 import com.equifax.ic.ui.batch.latam.backend.domain.exception.TokenException;
 import com.equifax.ic.ui.batch.latam.backend.service.TokenObtainerService;
+import com.fasterxml.jackson.databind.JsonNode;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -10,7 +11,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.BodyInserters;
 import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Mono;
-import tools.jackson.databind.JsonNode;
+
 
 import java.time.Duration;
 

@@ -5,7 +5,7 @@ import com.equifax.ic.ui.batch.latam.backend.domain.dto.Orchestration;
 import com.equifax.ic.ui.batch.latam.backend.domain.exception.InterconnectInternalException;
 import com.equifax.ic.ui.batch.latam.backend.client.ConfiguratorClient;
 import com.equifax.ic.ui.batch.latam.backend.security.InfoAuthExtractor;
-import tools.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.core.context.SecurityContextHolder;

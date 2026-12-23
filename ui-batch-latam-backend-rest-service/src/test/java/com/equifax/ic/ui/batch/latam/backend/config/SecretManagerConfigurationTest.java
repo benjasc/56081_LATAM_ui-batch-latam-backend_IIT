@@ -39,7 +39,7 @@ class SecretManagerConfigurationTest {
         assertThat(properties.getProperty("spring.cloud.gcp.secretmanager.enabled")).isEqualTo("true");
         assertThat(properties.getProperty("spring.cloud.gcp.secretmanager.allow-default-secret")).isEqualTo("false");
         assertThat(properties.getProperty("spring.cloud.gcp.secretmanager.project-id")).isNotBlank();
-        assertThat(properties).doesNotContainKey("service.ic.files.api_key");
+        assertThat(properties).doesNotContainKey("service.ic.files.apiKey");
     }
 
     @Test
@@ -71,7 +71,7 @@ class SecretManagerConfigurationTest {
         SecretManagerTemplate template = new SecretManagerTemplate(client, () -> "test-project");
         new ApplicationContextRunner()
                 .withUserConfiguration(MftController.class)
-                .withPropertyValues("service.ic.files.api_key=${sm@mft-test-key}")
+                .withPropertyValues("service.ic.files.apiKey=${sm@mft-test-key}")
                 .withInitializer(context -> context.getEnvironment().getPropertySources().addFirst(
                         new SecretManagerPropertySource("test-secret-manager", template, () -> "test-project")))
                 .run(context -> {
@@ -90,7 +90,7 @@ class SecretManagerConfigurationTest {
         SecretManagerTemplate template = new SecretManagerTemplate(client, () -> "test-project");
         new ApplicationContextRunner()
                 .withUserConfiguration(MftController.class)
-                .withPropertyValues("service.ic.files.api_key=${sm@mft-test-key}")
+                .withPropertyValues("service.ic.files.apiKey=${sm@mft-test-key}")
                 .withInitializer(context -> context.getEnvironment().getPropertySources().addFirst(
                         new SecretManagerPropertySource("test-secret-manager", template, () -> "test-project")))
                 .run(context -> {

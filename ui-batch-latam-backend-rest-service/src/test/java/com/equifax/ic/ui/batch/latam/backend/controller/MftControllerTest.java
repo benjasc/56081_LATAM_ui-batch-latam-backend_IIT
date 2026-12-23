@@ -28,7 +28,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@WebMvcTest(value = MftController.class, properties = "service.ic.files.api_key=fake-mft-test-key")
+@WebMvcTest(value = MftController.class, properties = "service.ic.files.apiKey=fake-mft-test-key")
 @Import(SecurityConfiguration.class)
 @ExtendWith(OutputCaptureExtension.class)
 class MftControllerTest {

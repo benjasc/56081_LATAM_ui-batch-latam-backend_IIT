@@ -61,6 +61,11 @@ public class BatchProcessService {
         this.processDetails = processDetails;
     }
 
+    public void pubsubEvent(String message) {
+        LOGGER.info("Pub/Sub message received. Payload: {}",
+                message.replace("\\", "\\\\").replace("\r", "\\r").replace("\n", "\\n"));
+    }
+
     @Transactional(readOnly = true)
     public List<BatchProcessResponse> list(String userId, String organizationName, String orchestrationName) {
         return processes.findForUser(userId, organizationName, orchestrationName).stream()

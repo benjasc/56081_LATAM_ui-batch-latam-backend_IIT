@@ -1,86 +1,46 @@
-# =====================================================================
-# Build (Maven)
-# =====================================================================
-target/
-**/target/
-*.class
-*.jar
-*.war
+# vscode exclusions
+.vscode
+.sonarlint
+.history
+
+# sts exclusions
+.sts4-cache
+
+# intellij exclusions
+.idea
+.idea/*
+*.iml
+
+# logs exclusions
+*/*.log
+logs
+
+*/*.classpath
+**/*.classpath
+*/*.project
+**/*.project
+*/*.factorypath
+**/*.factorypath
 *.versionsBackup
 */*.versionsBackup
-dependency-reduced-pom.xml
-.mvn/wrapper/maven-wrapper.jar
+*/*.springBeans
+*/*.settings/
+**/*.settings/
+*/target/**
+*/testdb*
+*/bin/**
+**/*target
+**/catalina.home_IS_UNDEFINED/**
+**/catalina.base_IS_UNDEFINED/**.DS_Store
+**.DS_Store
+ui-batch-latam-backend-rest-service/nbactions.xml
 /56081_LATAM_ui-batch-latam-backend_IIT/
 /zipMicroserviceForFortify.sh
-
-# =====================================================================
-# Secretos y configuración local (NUNCA versionar)
-# Los valores sensibles van en variables de entorno o Secret Manager.
-# =====================================================================
-**/application.properties
-**/application-local.properties
-**/application-*.local.properties
-**/application-secretmanager.properties
-# La configuración de pruebas usa valores ficticios y es necesaria para `mvn test`
-!**/src/test/resources/application.properties
-.env
-.env.*
-*.pem
-*.key
-*.p12
-*.pfx
-*.jks
-*.keystore
-*.truststore
-**/*credentials*.json
-**/*service-account*.json
-**/gcp-key*.json
-
-# =====================================================================
-# Bases de datos y logs locales
-# =====================================================================
-*/testdb*
+*/*.iml
 *.log
-*/*.log
-logs/
-*.h2.db
-*.mv.db
-*.trace.db
+ui-batch-latam-backend-rest-service/src/main/resources/application.properties
 
-# =====================================================================
-# IDEs
-# =====================================================================
-# IntelliJ
-.idea/
-*.iml
-*.iws
-*.ipr
-out/
-# Eclipse / STS
-.classpath
-.project
-.factorypath
-.settings/
-.springBeans
-.sts4-cache/
-bin/
-# NetBeans
-nbactions.xml
-nb-configuration.xml
-# VS Code
-.vscode/
-.history/
-.sonarlint/
-
-# =====================================================================
-# Sistema operativo y Tomcat
-# =====================================================================
-.DS_Store
-Thumbs.db
-**/catalina.home_IS_UNDEFINED/**
-**/catalina.base_IS_UNDEFINED/**
-
-# =====================================================================
-# Sonar / Fortify
-# =====================================================================
-.scannerwork/
+application-local.properties
+/src/main/resources/application-local.properties
+/src/main/resources/application-secretmanager.properties
+/ui-batch-latam-backend-rest-service/src/main/resources/application-pubsub.properties
